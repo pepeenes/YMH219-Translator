@@ -10,6 +10,7 @@ namespace YMH219Translator;
 public partial class AnaForm : Form
 {
     private readonly ICeviriServisi _ceviriServisi;
+    private readonly GecmisYoneticisi _gecmis = new();
 
     public AnaForm() : this(new CeviriServisi()) { }
 
@@ -33,6 +34,7 @@ public partial class AnaForm : Form
 
         txtKaynak.MaxLength = _ceviriServisi.AzamiKarakter;
         KarakterSayaciniGuncelle();
+        _gecmis.Degisti += (_, _) => GecmisListesiniYenile();
         DurumYaz("Hazır. Metni yazıp \"Çevir\"e basın.");
     }
 
@@ -76,6 +78,7 @@ public partial class AnaForm : Form
 
             txtSonuc.Text = sonuc.CevrilmisMetin;
             lblEslesme.Text = $"Eşleşme oranı: %{sonuc.EslesmeOrani * 100:0}";
+            _gecmis.Ekle(sonuc);
             DurumYaz($"Çeviri tamamlandı ({kaynak.Ad} → {hedef.Ad}).");
         }
         catch (ArgumentException ex)
@@ -126,6 +129,72 @@ public partial class AnaForm : Form
 
         Clipboard.SetText(txtSonuc.Text);
         DurumYaz("Çeviri panoya kopyalandı.");
+    }
+
+    private void lstGecmis_DoubleClick(object? sender, EventArgs e)
+    {
+        if (lstGecmis.SelectedItem is not CeviriSonucu kayit)
+            return;
+
+        cmbKaynak.SelectedItem = kayit.KaynakDil;
+        cmbHedef.SelectedItem = kayit.HedefDil;
+        txtKaynak.Text = kayit.KaynakMetin;
+        txtSonuc.Text = kayit.CevrilmisMetin;
+        lblEslesme.Text = $"Eşleşme oranı: %{kayit.EslesmeOrani * 100:0}";
+        DurumYaz("Geçmişteki kayıt yüklendi.");
+    }
+
+    private async void btnGecmisKaydet_Click(object? sender, EventArgs e)
+    {
+        if (_gecmis.Sayi == 0)
+        {
+            Uyar("Kaydedilecek bir çeviri geçmişi yok.");
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Çeviri geçmişini kaydet",
+            Filter = "Metin dosyası (*.txt)|*.txt",
+            FileName = $"ceviri_gecmisi_{DateTime.Now:yyyyMMdd_HHmm}.txt"
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+
+        try
+        {
+            await _gecmis.DosyayaKaydetAsync(dialog.FileName);
+            DurumYaz($"Geçmiş kaydedildi: {Path.GetFileName(dialog.FileName)}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show("Dosya kaydedilemedi:\n" + ex.Message, "Kayıt hatası",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void btnGecmisTemizle_Click(object? sender, EventArgs e)
+    {
+        if (_gecmis.Sayi == 0)
+            return;
+
+        if (MessageBox.Show("Tüm çeviri geçmişi silinsin mi?", "Onay",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+        {
+            _gecmis.Temizle();
+            DurumYaz("Geçmiş silindi.");
+        }
+    }
+
+    private void GecmisListesiniYenile()
+    {
+        lstGecmis.BeginUpdate();
+        lstGecmis.Items.Clear();
+        foreach (CeviriSonucu kayit in _gecmis.Kayitlar)
+            lstGecmis.Items.Add(kayit);
+        lstGecmis.EndUpdate();
+        grpGecmis.Text = $"Çeviri geçmişi ({_gecmis.Sayi})";
     }
 
     private void txtKaynak_TextChanged(object? sender, EventArgs e) => KarakterSayaciniGuncelle();

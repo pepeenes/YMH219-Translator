@@ -34,8 +34,14 @@ partial class AnaForm
         txtSonuc = new TextBox();
         btnKopyala = new Button();
         lblEslesme = new Label();
+        grpGecmis = new GroupBox();
+        lstGecmis = new ListBox();
+        btnGecmisKaydet = new Button();
+        btnGecmisTemizle = new Button();
+        lblGecmisIpucu = new Label();
         stsDurum = new StatusStrip();
         lblDurum = new ToolStripStatusLabel();
+        grpGecmis.SuspendLayout();
         stsDurum.SuspendLayout();
         SuspendLayout();
         //
@@ -169,6 +175,57 @@ partial class AnaForm
         lblEslesme.Size = new Size(244, 20);
         lblEslesme.TextAlign = ContentAlignment.MiddleRight;
         //
+        // grpGecmis
+        //
+        grpGecmis.Controls.Add(lstGecmis);
+        grpGecmis.Controls.Add(lblGecmisIpucu);
+        grpGecmis.Controls.Add(btnGecmisKaydet);
+        grpGecmis.Controls.Add(btnGecmisTemizle);
+        grpGecmis.Location = new Point(500, 12);
+        grpGecmis.Name = "grpGecmis";
+        grpGecmis.Size = new Size(330, 520);
+        grpGecmis.TabIndex = 9;
+        grpGecmis.TabStop = false;
+        grpGecmis.Text = "Çeviri geçmişi";
+        //
+        // lstGecmis
+        //
+        lstGecmis.HorizontalScrollbar = true;
+        lstGecmis.IntegralHeight = false;
+        lstGecmis.Location = new Point(12, 26);
+        lstGecmis.Name = "lstGecmis";
+        lstGecmis.Size = new Size(306, 400);
+        lstGecmis.TabIndex = 0;
+        lstGecmis.DoubleClick += lstGecmis_DoubleClick;
+        //
+        // lblGecmisIpucu
+        //
+        lblGecmisIpucu.ForeColor = SystemColors.GrayText;
+        lblGecmisIpucu.Location = new Point(12, 430);
+        lblGecmisIpucu.Name = "lblGecmisIpucu";
+        lblGecmisIpucu.Size = new Size(306, 36);
+        lblGecmisIpucu.Text = "Bir kaydı tekrar açmak için üzerine çift tıklayın.";
+        //
+        // btnGecmisKaydet
+        //
+        btnGecmisKaydet.Location = new Point(12, 472);
+        btnGecmisKaydet.Name = "btnGecmisKaydet";
+        btnGecmisKaydet.Size = new Size(170, 34);
+        btnGecmisKaydet.TabIndex = 1;
+        btnGecmisKaydet.Text = "Dosyaya kaydet…";
+        btnGecmisKaydet.UseVisualStyleBackColor = true;
+        btnGecmisKaydet.Click += btnGecmisKaydet_Click;
+        //
+        // btnGecmisTemizle
+        //
+        btnGecmisTemizle.Location = new Point(190, 472);
+        btnGecmisTemizle.Name = "btnGecmisTemizle";
+        btnGecmisTemizle.Size = new Size(128, 34);
+        btnGecmisTemizle.TabIndex = 2;
+        btnGecmisTemizle.Text = "Geçmişi sil";
+        btnGecmisTemizle.UseVisualStyleBackColor = true;
+        btnGecmisTemizle.Click += btnGecmisTemizle_Click;
+        //
         // stsDurum
         //
         stsDurum.Items.AddRange(new ToolStripItem[] { lblDurum });
@@ -203,6 +260,7 @@ partial class AnaForm
         Controls.Add(txtSonuc);
         Controls.Add(btnKopyala);
         Controls.Add(lblEslesme);
+        Controls.Add(grpGecmis);
         Controls.Add(stsDurum);
         Font = new Font("Segoe UI", 9.75F);
         FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -212,6 +270,7 @@ partial class AnaForm
         Text = "YMH219 Translator — Çok Dilli Sözlük ve Çeviri";
         FormClosed += AnaForm_FormClosed;
         Load += AnaForm_Load;
+        grpGecmis.ResumeLayout(false);
         stsDurum.ResumeLayout(false);
         stsDurum.PerformLayout();
         ResumeLayout(false);
@@ -235,6 +294,11 @@ partial class AnaForm
     private TextBox txtSonuc = null!;
     private Button btnKopyala = null!;
     private Label lblEslesme = null!;
+    private GroupBox grpGecmis = null!;
+    private ListBox lstGecmis = null!;
+    private Label lblGecmisIpucu = null!;
+    private Button btnGecmisKaydet = null!;
+    private Button btnGecmisTemizle = null!;
     private StatusStrip stsDurum = null!;
     private ToolStripStatusLabel lblDurum = null!;
 }
