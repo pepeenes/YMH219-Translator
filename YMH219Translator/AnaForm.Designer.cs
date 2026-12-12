@@ -33,6 +33,7 @@ partial class AnaForm
         lblCeviri = new Label();
         txtSonuc = new TextBox();
         btnKopyala = new Button();
+        btnSesliOku = new Button();
         lblEslesme = new Label();
         grpGecmis = new GroupBox();
         lstGecmis = new ListBox();
@@ -168,6 +169,16 @@ partial class AnaForm
         btnKopyala.UseVisualStyleBackColor = true;
         btnKopyala.Click += btnKopyala_Click;
         //
+        // btnSesliOku
+        //
+        btnSesliOku.Location = new Point(120, 500);
+        btnSesliOku.Name = "btnSesliOku";
+        btnSesliOku.Size = new Size(110, 32);
+        btnSesliOku.TabIndex = 8;
+        btnSesliOku.Text = "🔊 Sesli oku";
+        btnSesliOku.UseVisualStyleBackColor = true;
+        btnSesliOku.Click += btnSesliOku_Click;
+        //
         // lblEslesme
         //
         lblEslesme.Location = new Point(238, 506);
@@ -259,6 +270,7 @@ partial class AnaForm
         Controls.Add(lblCeviri);
         Controls.Add(txtSonuc);
         Controls.Add(btnKopyala);
+        Controls.Add(btnSesliOku);
         Controls.Add(lblEslesme);
         Controls.Add(grpGecmis);
         Controls.Add(stsDurum);
@@ -293,6 +305,7 @@ partial class AnaForm
     private Label lblCeviri = null!;
     private TextBox txtSonuc = null!;
     private Button btnKopyala = null!;
+    private Button btnSesliOku = null!;
     private Label lblEslesme = null!;
     private GroupBox grpGecmis = null!;
     private ListBox lstGecmis = null!;

@@ -11,6 +11,7 @@ public partial class AnaForm : Form
 {
     private readonly ICeviriServisi _ceviriServisi;
     private readonly GecmisYoneticisi _gecmis = new();
+    private SesliOkuyucu? _okuyucu;
 
     public AnaForm() : this(new CeviriServisi()) { }
 
@@ -115,6 +116,7 @@ public partial class AnaForm : Form
         txtKaynak.Clear();
         txtSonuc.Clear();
         lblEslesme.Text = "";
+        _okuyucu?.Durdur();
         txtKaynak.Focus();
         DurumYaz("Temizlendi.");
     }
@@ -129,6 +131,30 @@ public partial class AnaForm : Form
 
         Clipboard.SetText(txtSonuc.Text);
         DurumYaz("Çeviri panoya kopyalandı.");
+    }
+
+    private void btnSesliOku_Click(object? sender, EventArgs e)
+    {
+        if (txtSonuc.TextLength == 0)
+        {
+            DurumYaz("Okunacak bir çeviri yok.");
+            return;
+        }
+
+        try
+        {
+            _okuyucu ??= new SesliOkuyucu();
+            string dilKodu = (cmbHedef.SelectedItem as Dil)?.Kod ?? "en";
+            bool uygunSes = _okuyucu.Oku(txtSonuc.Text, dilKodu);
+            DurumYaz(uygunSes
+                ? "Sesli okunuyor…"
+                : "Bu dil için Windows sesi yüklü değil; varsayılan sesle okunuyor.");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Sesli okuma başlatılamadı:\n" + ex.Message, "Sesli okuma",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void lstGecmis_DoubleClick(object? sender, EventArgs e)
@@ -223,6 +249,7 @@ public partial class AnaForm : Form
 
     private void AnaForm_FormClosed(object? sender, FormClosedEventArgs e)
     {
+        _okuyucu?.Dispose();
         (_ceviriServisi as IDisposable)?.Dispose();
     }
 }
